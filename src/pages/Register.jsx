@@ -22,7 +22,7 @@ const Register = () => {
       setLoading(true)
       try {
         const response = await userAPI.register(values)
-        console.log('Register response.data:', response.data)  // Debug
+        //console.log('Register response.data:', response.data)  // Debug
         login(response.data.id, response.data)  // Fixed: response.data.id, response.data
         showSuccess('Registration successful')
         navigate('/dashboard')

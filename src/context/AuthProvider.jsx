@@ -3,7 +3,7 @@ import React, { createContext, useReducer, useEffect } from 'react'
 const AuthContext = createContext()
 
 const authReducer = (state, action) => {
-  console.log('Auth reducer action:', action.type, action.payload)  // Debug dispatch
+  //console.log('Auth reducer action:', action.type, action.payload)  // Debug dispatch
   switch (action.type) {
     case 'LOAD':
       return { ...state, ...action.payload, loading: false }
@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const storedUserId = localStorage.getItem('userId')
     const storedUser = localStorage.getItem('user')
-    console.log('Auth load:', { storedUserId, hasStoredUser: !!storedUser })  // Debug load
+    //console.log('Auth load:', { storedUserId, hasStoredUser: !!storedUser })  // Debug load
     if (storedUserId) {
       dispatch({ type: 'LOAD', payload: { userId: storedUserId, user: storedUser ? JSON.parse(storedUser) : null } })
     } else {
@@ -35,7 +35,7 @@ export const AuthProvider = ({ children }) => {
   }, [])
 
   const login = (id, userData) => {
-    console.log('Auth login:', { id, userData })  // Debug login call
+    //console.log('Auth login:', { id, userData })  // Debug login call
     dispatch({ type: 'LOGIN', payload: { id, user: userData } })
   }
 

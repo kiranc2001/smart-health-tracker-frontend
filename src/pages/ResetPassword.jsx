@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useFormik } from 'formik'
 import { useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
@@ -17,11 +17,8 @@ const resetSchema = Yup.object({
 const ResetPassword = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
-  const [resetSuccess, setResetSuccess] = useState(false)  // New flag to block effect after success
-  const [showForm, setShowForm] = useState(false)
   const email = localStorage.getItem('resetEmail') || ''
 
-  // Hook top-level
   const formik = useFormik({
     initialValues: { otp: '', newPassword: '' },
     validationSchema: resetSchema,
@@ -29,10 +26,9 @@ const ResetPassword = () => {
       setLoading(true)
       try {
         await userAPI.resetPassword({ ...values, email })
-        localStorage.removeItem('resetEmail')  // Clear immediately
-        setResetSuccess(true)  // Flag success
+        localStorage.removeItem('resetEmail')
         showSuccess('Password reset successful!')
-        navigate('/login')
+        setTimeout(() => navigate('/login'), 1500)  // Delay for toast
       } catch (error) {
         console.error('Reset password error:', error)
         showError(error.response?.data?.error || 'Reset failed')
@@ -42,19 +38,26 @@ const ResetPassword = () => {
     },
   })
 
-  // Effect for email check (blocked after success)
-  useEffect(() => {
-    if (resetSuccess) return  // Block re-run after success
-    if (!email) {
-      showError('No email found. Please request OTP first.')
-      navigate('/forgot-password')
-    } else {
-      setShowForm(true)
-    }
-  }, [email, navigate, resetSuccess])  // Add resetSuccess dep
-
-  // Render spinner until ready
-  if (!showForm) return <LoadingSpinner />
+  // Conditional render for no email (no useEffect, no navigate in render)
+  if (!email) {
+    return (
+      <div className="container mt-5">
+        <div className="row justify-content-center">
+          <div className="col-md-6">
+            <Card>
+              <Card.Body>
+                <h2 className="card-title text-center">Reset Password</h2>
+                <p className="text-center text-danger">No email found. Please request OTP first.</p>
+                <Button variant="primary" className="w-100" onClick={() => navigate('/forgot-password')}>
+                  Go to Forgot Password
+                </Button>
+              </Card.Body>
+            </Card>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="container mt-5">

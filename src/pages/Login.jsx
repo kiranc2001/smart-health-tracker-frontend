@@ -22,7 +22,7 @@ const Login = () => {
       setLoading(true)
       try {
         const response = await userAPI.login(values)
-        console.log('Login response.data:', response.data)  // Debug: {id: 2, ...}
+        //console.log('Login response.data:', response.data)  // Debug: {id: 2, ...}
         login(response.data.id, response.data)  // Fixed: response.data.id, response.data
         showSuccess('Login successful')
         navigate('/dashboard')
